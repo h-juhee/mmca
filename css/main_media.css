@@ -288,16 +288,8 @@
   }
 
   .shop {
-    --p-center-x: 48%;
-    --p-center-y: 48%;
-    --p-scale: 0.4;
-    height: 80vh;
-    padding: 78px 70px;
+    padding: 0;
     box-sizing: border-box;
-  }
-
-  .shop_sticky {
-    height: 100%;
   }
 
   .glass_box {
@@ -331,7 +323,7 @@
   .p7,
   .p8,
   .p9 {
-    width: 200px;
+    width: min(200px, 21vw, 31vh);
   }
 
   .p {

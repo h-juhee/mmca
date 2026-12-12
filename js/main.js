@@ -43,7 +43,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const isMobile = window.innerWidth <= 1024;
   const isMobile480 = window.innerWidth <= 480;
-  const isTablet = window.innerWidth <= 1024 && window.innerWidth > 480;
 
   if (!isMobile480) {
     gsap.set(ticketLeft, {
@@ -441,13 +440,13 @@ document.addEventListener("DOMContentLoaded", () => {
       ScrollTrigger.create({
         trigger: panel,
         pin: true,
-        anticipatePin: 1,
+        anticipatePin: 0,
         start: () => {
           // Center the folders without counting the space below them.
           const height = last.offsetTop + last.offsetHeight;
           return "top " + Math.max(20, (window.innerHeight - height) / 2) + "px";
         },
-        end: () => "+=" + Math.round(window.innerHeight * 0.65),
+        end: () => "+=" + Math.round(window.innerHeight * 0.4),
       });
     });
 
@@ -507,30 +506,33 @@ document.addEventListener("DOMContentLoaded", () => {
     { x: -620, y: 20, r: 8 }, { x: 600, y: 60, r: -12 }, { x: -480, y: 280, r: -20 },
     { x: -80, y: 340, r: 5 }, { x: 380, y: 300, r: 18 }, { x: 620, y: 260, r: -10 },
   ];
-  const positionsMobile = [
-    { x: -280, y: -190, r: -15 }, { x: 80, y: -220, r: 10 }, { x: 260, y: -140, r: 20 },
-    { x: -300, y: 5, r: 8 }, { x: 270, y: 40, r: -12 }, { x: -220, y: 180, r: -20 },
-    { x: -40, y: 210, r: 5 }, { x: 200, y: 190, r: 18 }, { x: 290, y: 160, r: -10 },
-  ];
-
-  const positions = isTablet ? positionsDesktop : (isMobile ? positionsMobile : positionsDesktop);
-  const scale = isTablet ? 0.75 : (isMobile ? 0.6 : 1);
-  const scaledPositions = positions.map((p) => ({ x: p.x * scale, y: p.y * scale, r: p.r }));
-
-  if (!isMobile480) {
-    gsap.set(".p", { x: 0, y: 0, scale: 0.5, opacity: 0, rotation: (i) => positions[i].r * 0.3 });
-
-    const shopTL = gsap.timeline({ scrollTrigger: { trigger: ".shop", start: "top top", end: "bottom bottom", scrub: 1.8 } });
-    shopTL.to(".p", { opacity: 0.7, scale: 0.6, duration: 0.25, ease: "power1.out" }, 0);
-    qsa(".p").forEach((el, i) => {
-      shopTL.to(el, { opacity: 1, scale: 1, x: scaledPositions[i].x, y: scaledPositions[i].y, rotation: scaledPositions[i].r, ease: "expo.out", duration: 0.7 }, 0.25);
+  mm.add("(min-width: 481px)", () => {
+    const products = qsa(".glass_inner .p");
+    gsap.set(products, {
+      xPercent: -50, yPercent: -50, x: 0, y: 0,
+      scale: 0.45, opacity: 0, rotation: (i) => positionsDesktop[i].r * 0.3,
     });
-    shopTL.to(".glass_front", { background: "rgba(255, 255, 255, 0.95)", boxShadow: "0 0 40px 20px rgba(255,255,255,0.4), 0 0 100px 40px rgba(255,255,255,0.2)", backdropFilter: "blur(0px)", duration: 0.4 }, 0.25);
-    shopTL.to(".glass_front h2", { color: "#000", duration: 0.3 }, 0.3);
-    shopTL.to(".glass_front p", { color: "#555", duration: 0.3 }, 0.3);
-    shopTL.to(".glow_bg", { opacity: 0.7, scale: 1.8, filter: "blur(80px)", duration: 0.5 }, 0.25);
-    shopTL.to(".glass_box", { scale: 1.04, z: 80, duration: 0.8, ease: "power3.out" }, 0.25);
-  }
+
+    const shopTL = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".shop", start: "top top", end: "bottom bottom",
+        toggleActions: "play none none reverse",
+        invalidateOnRefresh: true,
+      },
+    });
+    shopTL.to(products, {
+      opacity: 1, scale: 1,
+      x: (i) => positionsDesktop[i].x * Math.min(1, window.innerWidth / 1900),
+      y: (i) => positionsDesktop[i].y * Math.min(1, window.innerHeight / 1320),
+      rotation: (i) => positionsDesktop[i].r,
+      duration: 0.32, ease: "back.out(1.1)",
+    }, 0);
+    shopTL.to(".glass_front", { background: "rgba(255, 255, 255, 0.95)", boxShadow: "0 0 40px 20px rgba(255,255,255,0.4), 0 0 100px 40px rgba(255,255,255,0.2)", backdropFilter: "blur(0px)", duration: 0.2 }, 0);
+    shopTL.to(".glass_front h2", { color: "#000", duration: 0.16 }, 0);
+    shopTL.to(".glass_front p", { color: "#555", duration: 0.16 }, 0);
+    shopTL.to(".glow_bg", { opacity: 0.7, scale: 1.8, duration: 0.24 }, 0);
+    shopTL.to(".glass_box", { scale: 1.04, z: 80, duration: 0.24, ease: "power3.out" }, 0);
+  });
   /* =========================================================
    * 13. 커서 UI
    * ========================================================= */
