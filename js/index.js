@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const compact = window.matchMedia('(max-width: 1024px)');
+  if (compact.matches) {
+    window.location.replace('main.html');
+    return;
+  }
+
   history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 
@@ -55,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const max_scroll =
       document.documentElement.scrollHeight - window.innerHeight;
 
-    if (max_scroll <= 0) return;
+    if (max_scroll <= 0 || is_redirecting) return;
 
     const progress = window.scrollY / max_scroll;
 
@@ -84,6 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
         crossbar.remove();
       }
     }
+
+    // Fractional scroll positions can leave a small gap at the bottom.
+    if (max_scroll - window.scrollY <= 2) go_to_main();
   }
 
   window.addEventListener('scroll', on_scroll, { passive: true });
@@ -286,15 +295,6 @@ document.addEventListener('DOMContentLoaded', () => {
         },
       });
 
-      ScrollTrigger.create({
-        trigger: '.scroll_spacer',
-        start: 'top top',
-        end: 'bottom bottom',
-        once: true,
-        onLeave: () => {
-          go_to_main();
-        },
-      });
     });
   }
 
@@ -303,6 +303,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let resize_timer = null;
 
   window.addEventListener('resize', () => {
+    if (compact.matches) {
+      window.location.replace('main.html');
+      return;
+    }
     clearTimeout(resize_timer);
     resize_timer = setTimeout(() => {
       build_timeline();

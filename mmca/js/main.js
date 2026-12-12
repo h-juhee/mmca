@@ -242,6 +242,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (groups.length) {
       groups[0].classList.add('is-open');
 
+      gsap.matchMedia().add("(min-width: 1025px) and (prefers-reduced-motion: no-preference)", () => {
+        const panel = qs(".news_inner");
+        const last = groups[groups.length - 1];
+        ScrollTrigger.create({
+          trigger: panel,
+          pin: true,
+          anticipatePin: 1,
+          start: () => {
+            // Center the folders without counting the space below them.
+            const height = last.offsetTop + last.offsetHeight;
+            return "top " + Math.max(20, (window.innerHeight - height) / 2) + "px";
+          },
+          end: () => "+=" + Math.round(window.innerHeight * 0.65),
+        });
+      });
+
       groups.forEach((group) => {
         const head = group.querySelector('.news_head');
         const body = group.querySelector('.news_body');

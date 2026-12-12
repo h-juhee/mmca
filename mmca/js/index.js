@@ -28,8 +28,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function range(p, s, e) { return clamp01((p - s) / (e - s)); }
     function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
 
+    let redirecting = false;
     function onScroll() {
-        const p = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll <= 0 || redirecting) return;
+        const p = window.scrollY / maxScroll;
         const s1 = easeOutExpo(range(p, 0, 2));
         drawPaths.forEach(path => { path.style.strokeDashoffset = 20000 * (1 - s1); });
         const sd = easeOutExpo(range(p, 0.05, 0.25));
@@ -42,6 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (p >= 0.60) {
             const crossbar = document.querySelector('.a-crossbar');
             if (crossbar) crossbar.remove();
+        }
+        if (maxScroll - window.scrollY <= 2) {
+            redirecting = true;
+            gsap.to('#intro_wrapper', {
+                opacity: 0, duration: 0.8, ease: 'power2.inOut',
+                onComplete: () => { window.location.href = './main.html'; }
+            });
         }
     }
 
@@ -72,11 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
     /* Stage 6 */
     tl.to(textLayer, { opacity: 0, scale: 0.6, duration: 1, ease: 'power2.inOut' }, 7);
     tl.to(shapesLayer, { opacity: 1, duration: 3, ease: 'power2.inOut' }, 7.5);
-
-    // 👉 추가
-    tl.call(() => {
-        window.location.href = "./main.html";
-    }, null, 10.5);
 
     document.fonts.ready.then(() => {
         ScrollTrigger.refresh();
